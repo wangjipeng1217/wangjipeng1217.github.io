@@ -1,0 +1,42 @@
+---
+import { getProfile } from '../data/profile';
+import type { Lang } from '../i18n/ui';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const profile = getProfile(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer container">
+  <span>© {year} {profile.name}</span>
+  <span class="site-footer__links">
+    <a class="link" href={localizePath('/rss.xml', lang)} data-astro-reload>RSS</a>
+    <span aria-hidden="true">·</span>
+    <span>{t('footer.built')}</span>
+  </span>
+  <a class="link" href="#top">{t('footer.top')} ↑</a>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding-block: 40px 48px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .site-footer__links {
+    display: inline-flex;
+    gap: 10px;
+  }
+</style>

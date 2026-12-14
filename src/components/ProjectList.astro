@@ -1,0 +1,198 @@
+---
+// 项目列表：鼠标移到一行上，整行变蓝并弹出预览图
+// compact 用在首页卡片里；full 用在“作品”页，带编号、简介和标签
+import { Image } from 'astro:assets';
+import type { Lang } from '../i18n/ui';
+import { initials, projectHref, type Project } from '../lib/content';
+
+interface Props {
+  projects: Project[];
+  lang: Lang;
+  variant?: 'compact' | 'full';
+}
+
+const { projects, lang, variant = 'compact' } = Astro.props;
+---
+
+<ul class:list={['plist', `plist--${variant}`]}>
+  {
+    projects.map((project, index) => (
+      <li class="plist__item">
+        <a class="plist__row" href={projectHref(project, lang)}>
+          {variant === 'full' && (
+            <span class="plist__num">{String(index + 1).padStart(2, '0')}</span>
+          )}
+          <span class="plist__main">
+            <span class="plist__title">{project.data.title}</span>
+            {variant === 'full' && <span class="plist__summary">{project.data.summary}</span>}
+          </span>
+          {variant === 'full' && <span class="plist__tags">{project.data.tags.join(' · ')}</span>}
+          <span class="plist__year">{project.data.year}</span>
+          <span class="plist__thumb" aria-hidden="true">
+            {project.data.cover ? (
+              <Image src={project.data.cover} alt="" width={400} />
+            ) : (
+              <span class={`ph ph--${index % 4}`}>{initials(project.data.title)}</span>
+            )}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .plist__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-inline: -14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+
+  .plist__main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .plist__title {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .plist__year {
+    margin-left: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+    transition: color 0.25s;
+  }
+
+  /* 悬停：整行变成克莱因蓝 */
+  .plist__row:hover,
+  .plist__row:focus-visible {
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  .plist__row:hover .plist__year,
+  .plist__row:hover .plist__summary,
+  .plist__row:hover .plist__num,
+  .plist__row:hover .plist__tags {
+    color: var(--on-accent-2);
+  }
+
+  /* 悬停时弹出的预览图 */
+  .plist__thumb {
+    position: absolute;
+    top: 50%;
+    right: 76px;
+    z-index: 3;
+    width: 132px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border: 3px solid var(--tile);
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) rotate(-6deg) scale(0.8);
+    transition:
+      opacity 0.25s var(--ease),
+      transform 0.4s var(--ease);
+  }
+
+  .plist__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .plist__thumb .ph {
+    font-size: 30px;
+  }
+
+  .plist__row:hover .plist__thumb {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-6deg) scale(1);
+  }
+
+  /* full：“作品”页的大号列表 */
+  .plist--full .plist__item + .plist__item {
+    border-top: 1px solid var(--line);
+  }
+
+  /* 用网格排成固定的几列，标签和年份在每一行都上下对齐 */
+  .plist--full .plist__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 11rem auto;
+    gap: 24px;
+    margin-inline: -18px;
+    padding: 22px 18px;
+  }
+
+  .plist--full .plist__year {
+    margin-left: 0;
+  }
+
+  .plist--full .plist__num {
+    flex-shrink: 0;
+    width: 2ch;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+    transition: color 0.25s;
+  }
+
+  .plist--full .plist__title {
+    font-size: clamp(22px, 2.6vw, 32px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .plist--full .plist__summary {
+    font-size: 15px;
+    color: var(--text-2);
+    transition: color 0.25s;
+  }
+
+  .plist--full .plist__tags {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-2);
+    transition: color 0.25s;
+  }
+
+  /* 预览图停在标签列左边，不挡住标签和年份 */
+  .plist--full .plist__thumb {
+    right: calc(11rem + 96px);
+    width: 200px;
+  }
+
+  /* 触屏设备没有悬停，就不显示预览图 */
+  @media (hover: none), (max-width: 720px) {
+    .plist__thumb {
+      display: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    /* 小屏幕上简介会换成好几行，编号和年份改成跟标题第一行对齐 */
+    .plist--full .plist__row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .plist--full .plist__tags {
+      display: none;
+    }
+  }
+</style>

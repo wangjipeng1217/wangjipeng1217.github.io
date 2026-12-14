@@ -1,0 +1,53 @@
+---
+// 各页面顶部的超大标题，比如“(02) 作品集 / 作品⁰⁴”
+interface Props {
+  num: string;
+  label: string;
+  title: string;
+  count?: number;
+  lead?: string;
+}
+
+const { num, label, title, count, lead } = Astro.props;
+---
+
+<header class="page-head" data-reveal>
+  <span class="label"><span class="label__num">({num})</span>{label}</span>
+  <h1 class="page-head__title">
+    {title}{count !== undefined && <sup class="page-head__count">{String(count).padStart(2, '0')}</sup>}
+  </h1>
+  {lead && <p class="page-head__lead">{lead}</p>}
+</header>
+
+<style>
+  .page-head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-block: clamp(28px, 6vw, 72px) clamp(20px, 3vw, 36px);
+  }
+
+  .page-head__title {
+    font-size: clamp(56px, 11vw, 152px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    overflow-wrap: break-word;
+  }
+
+  .page-head__count {
+    position: relative;
+    top: -0.1em;
+    margin-left: 0.12em;
+    font-size: 0.2em;
+    letter-spacing: 0;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .page-head__lead {
+    max-width: 34em;
+    font-size: clamp(17px, 1.6vw, 20px);
+    color: var(--text-2);
+  }
+</style>

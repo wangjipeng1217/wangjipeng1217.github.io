@@ -1,0 +1,245 @@
+---
+// “关于”页：超大名字 + 简介、经历、技能、联系方式
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import PageHead from '../PageHead.astro';
+import Photo from '../Photo.astro';
+import Tile from '../Tile.astro';
+import { getProfile } from '../../data/profile';
+import type { Lang } from '../../i18n/ui';
+import { localizePath, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const profile = getProfile(lang);
+---
+
+<BaseLayout lang={lang} title={t('nav.about')} description={profile.bio[0]}>
+  <div class="container">
+    <PageHead num="04" label={t('about.label')} title={profile.name} lead={profile.role} />
+
+    <div class="about-grid">
+      <Tile area="photo" variant="muted" flush>
+        <Photo alt={profile.name} sizes="(max-width: 560px) 100vw, 300px" />
+      </Tile>
+
+      <Tile area="bio" delay={1}>
+        <span class="label">{t('about.intro')}</span>
+        <div class="bio">
+          {
+            profile.bio.map((paragraph, index) => (
+              <p class:list={['bio__p', { 'bio__p--lead': index === 0 }]}>{paragraph}</p>
+            ))
+          }
+        </div>
+      </Tile>
+
+      <Tile area="exp" delay={1}>
+        <span class="label">{t('about.experience')}</span>
+        <ol class="timeline">
+          {
+            profile.experience.map((item) => (
+              <li class="timeline__item">
+                <span class="timeline__period">{item.period}</span>
+                <div>
+                  <p class="timeline__role">
+                    {item.role}
+                    <span class="timeline__org"> · {item.org}</span>
+                  </p>
+                  <p class="timeline__summary">{item.summary}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </Tile>
+
+      <Tile area="skills" delay={2}>
+        <span class="label">{t('about.skills')}</span>
+        <ul class="chips">
+          {profile.skills.map((skill) => <li class="chip">{skill}</li>)}
+        </ul>
+      </Tile>
+
+      <Tile area="contact" variant="accent" delay={2}>
+        <span class="label">{t('about.contact')}</span>
+        <a class="mail" href={`mailto:${profile.email}`}>
+          {profile.email}<Icon name="arrow-up-right" size={24} />
+        </a>
+        <div class="elsewhere">
+          <span class="elsewhere__title">{t('about.elsewhere')}</span>
+          <ul class="elsewhere__list">
+            {
+              profile.socials.map((social) => (
+                <li>
+                  <a href={social.href} target="_blank" rel="noopener noreferrer">
+                    {social.label}
+                    <Icon name="arrow-up-right" size={14} />
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={localizePath('/rss.xml', lang)} data-astro-reload>
+                RSS<Icon name="arrow-up-right" size={14} />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </Tile>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      'photo bio bio bio'
+      'exp exp skills skills'
+      'exp exp contact contact';
+    gap: var(--gap);
+  }
+
+  .bio {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 46em;
+  }
+
+  .bio__p {
+    color: var(--text-2);
+  }
+
+  .bio__p--lead {
+    font-size: clamp(19px, 1.9vw, 24px);
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .timeline__item {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .timeline__item:first-child {
+    padding-top: 4px;
+    border-top: 0;
+  }
+
+  .timeline__period {
+    padding-top: 2px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+  }
+
+  .timeline__role {
+    font-weight: 500;
+  }
+
+  .timeline__org {
+    font-weight: 400;
+    color: var(--text-2);
+  }
+
+  .timeline__summary {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.2em;
+    max-width: 100%;
+    font-size: clamp(24px, 2.8vw, 36px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-decoration: underline;
+    text-decoration-color: var(--ring);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .mail:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .mail :global(.icon) {
+    width: 0.75em;
+    height: 0.75em;
+  }
+
+  .elsewhere {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .elsewhere__title {
+    font-size: 13px;
+    color: var(--on-accent-2);
+  }
+
+  .elsewhere__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+
+  .elsewhere__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 0.2s;
+  }
+
+  .elsewhere__list a:hover {
+    opacity: 0.75;
+  }
+
+  @media (max-width: 960px) {
+    .about-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'bio bio'
+        'photo skills'
+        'exp exp'
+        'contact contact';
+    }
+  }
+
+  @media (max-width: 560px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'photo'
+        'bio'
+        'skills'
+        'exp'
+        'contact';
+    }
+
+    .timeline__item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+</style>

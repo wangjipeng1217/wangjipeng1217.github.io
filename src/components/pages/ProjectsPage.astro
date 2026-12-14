@@ -1,0 +1,33 @@
+---
+// “作品”页：全部项目的大号列表
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../PageHead.astro';
+import ProjectList from '../ProjectList.astro';
+import Tile from '../Tile.astro';
+import type { Lang } from '../../i18n/ui';
+import { useTranslations } from '../../i18n/utils';
+import { getProjects } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+---
+
+<BaseLayout lang={lang} title={t('work.title')} description={t('work.lead')}>
+  <div class="container">
+    <PageHead
+      num="02"
+      label={t('work.label')}
+      title={t('work.title')}
+      count={projects.length}
+      lead={t('work.lead')}
+    />
+    <Tile delay={1}>
+      <ProjectList projects={projects} lang={lang} variant="full" />
+    </Tile>
+  </div>
+</BaseLayout>

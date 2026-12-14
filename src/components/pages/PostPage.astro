@@ -1,0 +1,119 @@
+---
+// 文章详情页
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import Pager from '../Pager.astro';
+import type { Lang } from '../../i18n/ui';
+import { formatDate, localizePath, useTranslations } from '../../i18n/utils';
+import { getPosts, postHref, readingMinutes, type Post } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+  post: Post;
+  alternateHref?: string;
+}
+
+const { lang, post, alternateHref } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(post);
+const { title, description, date, updated, tags } = post.data;
+
+const all = await getPosts(lang);
+const index = all.findIndex((item) => item.id === post.id);
+const newer = index > 0 ? all[index - 1] : undefined;
+const older = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  alternateHref={alternateHref}
+  type="article"
+>
+  <div class="container stack">
+    <a class="arrow-link arrow-link--back back" href={localizePath('/blog', lang)}>
+      <Icon name="arrow-left" size={16} />{t('writing.back')}
+    </a>
+
+    <header class="head" data-reveal>
+      <p class="head__meta">
+        <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{t('writing.minutes', { n: readingMinutes(post.body) })}</span>
+        {
+          updated && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {t('writing.updated')} {formatDate(updated, lang)}
+              </span>
+            </>
+          )
+        }
+      </p>
+      <h1 class="head__title">{title}</h1>
+      <p class="head__desc">{description}</p>
+      {
+        tags.length > 0 && (
+          <ul class="chips">
+            {tags.map((tag) => (
+              <li class="chip">{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <article class="tile tile--plain content" data-reveal style="--d: 1">
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+
+    <Pager
+      prev={newer && { href: postHref(newer, lang), title: newer.data.title, label: t('writing.newer') }}
+      next={older && { href: postHref(older, lang), title: older.data.title, label: t('writing.older') }}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .back {
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 900px;
+    padding-block: 12px 24px;
+  }
+
+  .head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .head__title {
+    font-size: clamp(38px, 6.4vw, 80px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .head__desc {
+    max-width: 36em;
+    font-size: clamp(17px, 1.6vw, 21px);
+    color: var(--text-2);
+  }
+
+  .content {
+    padding-block: clamp(32px, 5vw, 64px);
+  }
+</style>

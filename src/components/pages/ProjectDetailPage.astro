@@ -1,0 +1,192 @@
+---
+// 项目详情页
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import Pager from '../Pager.astro';
+import type { Lang } from '../../i18n/ui';
+import { localizePath, useTranslations } from '../../i18n/utils';
+import { getProjects, initials, projectHref, type Project } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+  alternateHref?: string;
+}
+
+const { lang, project, alternateHref } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(project);
+const { title, summary, year, tags, cover, url, repo } = project.data;
+
+const all = await getProjects(lang);
+const index = all.findIndex((item) => item.id === project.id);
+const prev = index > 0 ? all[index - 1] : undefined;
+const next = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
+---
+
+<BaseLayout lang={lang} title={title} description={summary} alternateHref={alternateHref} type="article">
+  <div class="container stack">
+    <a class="arrow-link arrow-link--back back" href={localizePath('/projects', lang)}>
+      <Icon name="arrow-left" size={16} />{t('work.back')}
+    </a>
+
+    <header class="head" data-reveal>
+      <span class="label"><span class="label__num">({year})</span>{tags.join(' · ')}</span>
+      <h1 class="head__title">{title}</h1>
+      <p class="head__summary">{summary}</p>
+    </header>
+
+    <div class="cover" data-reveal style="--d: 1">
+      {
+        cover ? (
+          <Image
+            src={cover}
+            alt={title}
+            widths={[640, 1200, 1800]}
+            sizes="(max-width: 1200px) 100vw, 1200px"
+            class="cover__img"
+          />
+        ) : (
+          <span class="ph ph--0 cover__ph" aria-hidden="true">
+            {initials(title)}
+          </span>
+        )
+      }
+    </div>
+
+    <div class="body">
+      <aside class="tile tile--plain meta" data-reveal style="--d: 1">
+        <dl class="meta__list">
+          <div>
+            <dt>{t('work.year')}</dt>
+            <dd>{year}</dd>
+          </div>
+          {
+            tags.length > 0 && (
+              <div>
+                <dt>{t('work.tags')}</dt>
+                <dd>{tags.join(' / ')}</dd>
+              </div>
+            )
+          }
+        </dl>
+        {
+          (url || repo) && (
+            <div class="meta__links">
+              {url && (
+                <a class="btn" href={url} target="_blank" rel="noopener noreferrer">
+                  {t('work.visit')}
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+              )}
+              {repo && (
+                <a class="btn btn--ghost" href={repo} target="_blank" rel="noopener noreferrer">
+                  {t('work.source')}
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+              )}
+            </div>
+          )
+        }
+      </aside>
+
+      <div class="tile tile--plain content" data-reveal style="--d: 2">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <Pager
+      prev={prev && { href: projectHref(prev, lang), title: prev.data.title, label: t('work.prev') }}
+      next={next && { href: projectHref(next, lang), title: next.data.title, label: t('work.next') }}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .back {
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-block: 12px 20px;
+  }
+
+  .head__title {
+    font-size: clamp(44px, 8vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+
+  .head__summary {
+    max-width: 34em;
+    font-size: clamp(17px, 1.6vw, 21px);
+    color: var(--text-2);
+  }
+
+  .cover {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+
+  .cover :global(.cover__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cover__ph {
+    font-size: clamp(80px, 16vw, 220px);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--gap);
+  }
+
+  .meta {
+    position: sticky;
+    top: 24px;
+  }
+
+  .meta__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .meta__list dt {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  .meta__list dd {
+    font-weight: 500;
+  }
+
+  .meta__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .meta {
+      position: static;
+    }
+  }
+</style>

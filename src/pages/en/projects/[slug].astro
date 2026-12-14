@@ -1,0 +1,18 @@
+---
+import ProjectDetailPage from '../../../components/pages/ProjectDetailPage.astro';
+import { alternateHref, entrySlug, getProjects, type Project } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects('en');
+  return projects.map((project) => ({ params: { slug: entrySlug(project.id) }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const alternate = await alternateHref('projects', entrySlug(project.id), 'zh');
+---
+
+<ProjectDetailPage lang="en" project={project} alternateHref={alternate} />

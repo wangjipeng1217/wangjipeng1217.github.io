@@ -1,0 +1,111 @@
+---
+// 文章列表：悬停时标题变蓝、出现下划线和小箭头
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/ui';
+import { formatDate } from '../i18n/utils';
+import { postHref, type Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+  lang: Lang;
+  variant?: 'compact' | 'full';
+}
+
+const { posts, lang, variant = 'compact' } = Astro.props;
+---
+
+<ul class:list={['posts', `posts--${variant}`]}>
+  {
+    posts.map((post) => (
+      <li class="posts__item">
+        <a class="posts__row" href={postHref(post, lang)}>
+          <span class="posts__main">
+            <span class="posts__title">
+              {post.data.title}
+              <Icon name="arrow-up-right" size={16} class="posts__arrow" />
+            </span>
+            {variant === 'full' && <span class="posts__desc">{post.data.description}</span>}
+          </span>
+          <time class="posts__date" datetime={post.data.date.toISOString()}>
+            {formatDate(post.data.date, lang, 'short')}
+          </time>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .posts__item + .posts__item {
+    border-top: 1px solid var(--line);
+  }
+
+  .posts__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 13px;
+  }
+
+  .posts__main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .posts__title {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+    transition:
+      color 0.2s,
+      text-decoration-color 0.2s;
+  }
+
+  .posts__title :global(.posts__arrow) {
+    margin-left: 4px;
+    vertical-align: -2px;
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition:
+      opacity 0.2s,
+      transform 0.3s var(--ease);
+  }
+
+  .posts__row:hover .posts__title {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  .posts__row:hover :global(.posts__arrow) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .posts__desc {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  .posts__date {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+  }
+
+  .posts--full .posts__row {
+    padding-block: 20px;
+  }
+
+  .posts--full .posts__title {
+    font-size: clamp(19px, 2vw, 24px);
+    line-height: 1.35;
+  }
+</style>

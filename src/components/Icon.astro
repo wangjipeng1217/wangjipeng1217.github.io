@@ -1,0 +1,39 @@
+---
+import { githubPath, strokeIcons, type IconName } from '../lib/icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 18, class: className } = Astro.props;
+---
+
+{
+  name === 'github' ? (
+    <svg
+      class:list={['icon', className]}
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+      set:html={githubPath}
+    />
+  ) : (
+    <svg
+      class:list={['icon', className]}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      set:html={strokeIcons[name]}
+    />
+  )
+}

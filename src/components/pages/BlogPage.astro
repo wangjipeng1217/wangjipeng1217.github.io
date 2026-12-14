@@ -1,0 +1,77 @@
+---
+// “文章”页：按年份分组的文章列表
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../PageHead.astro';
+import PostList from '../PostList.astro';
+import Tile from '../Tile.astro';
+import type { Lang } from '../../i18n/ui';
+import { useTranslations } from '../../i18n/utils';
+import { getPosts, type Post } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+
+// 文章已经按日期从新到旧排好，按年份分组后顺序不变
+const groups = new Map<number, Post[]>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  groups.set(year, [...(groups.get(year) ?? []), post]);
+}
+---
+
+<BaseLayout lang={lang} title={t('writing.title')} description={t('writing.lead')}>
+  <div class="container stack">
+    <PageHead
+      num="03"
+      label={t('writing.label')}
+      title={t('writing.title')}
+      count={posts.length}
+      lead={t('writing.lead')}
+    />
+    {
+      [...groups].map(([year, list], index) => (
+        <Tile as="section" delay={index + 1}>
+          <div class="year-group">
+            <h2 class="year-group__year">{year}</h2>
+            <PostList posts={list} lang={lang} variant="full" />
+          </div>
+        </Tile>
+      ))
+    }
+    {
+      posts.length === 0 && (
+        <Tile>
+          <p class="muted">{t('writing.empty')}</p>
+        </Tile>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .year-group {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .year-group__year {
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .year-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,443 @@
+---
+// 首页：便当格 + 底部跑马灯（中文 / 英文首页共用这一个文件）
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import Marquee from '../Marquee.astro';
+import Photo from '../Photo.astro';
+import PostList from '../PostList.astro';
+import ProjectList from '../ProjectList.astro';
+import Tile from '../Tile.astro';
+import { getProfile } from '../../data/profile';
+import type { Lang } from '../../i18n/ui';
+import { localizePath, useTranslations } from '../../i18n/utils';
+import { getPosts, getProjects } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const profile = getProfile(lang);
+
+const projects = await getProjects(lang);
+const featured = projects.filter((project) => project.data.featured);
+const homeProjects = (featured.length > 0 ? featured : projects).slice(0, 5);
+const posts = (await getPosts(lang)).slice(0, 4);
+const github = profile.socials.find((social) => social.icon === 'github');
+---
+
+<BaseLayout lang={lang}>
+  <div class="container">
+    <div class="bento">
+      <!-- 大名字卡 -->
+      <Tile area="hero">
+        <div class="hero">
+          <span class="label">{t('home.hello')}</span>
+          <h1 class="hero__name">{profile.name}</h1>
+          <p class="hero__tagline">
+            {profile.tagline.before}<em class="em">{profile.tagline.em}</em>{profile.tagline.after}
+          </p>
+          <div class="hero__foot">
+            <span class="status">
+              <span class="status__dot" aria-hidden="true"></span>
+              {profile.available ? t('home.available') : t('home.unavailable')}
+            </span>
+            <span class="hero__icons">
+              {
+                github && (
+                  <a href={github.href} target="_blank" rel="noopener noreferrer" aria-label={github.label}>
+                    <Icon name="github" />
+                  </a>
+                )
+              }
+              <a href={`mailto:${profile.email}`} aria-label={t('common.email')}>
+                <Icon name="mail" />
+              </a>
+              <a href={localizePath('/rss.xml', lang)} aria-label="RSS" data-astro-reload>
+                <Icon name="rss" />
+              </a>
+            </span>
+          </div>
+        </div>
+      </Tile>
+
+      <!-- 头像卡 -->
+      <Tile area="photo" variant="muted" flush delay={1}>
+        <Photo alt={profile.name} />
+      </Tile>
+
+      <!-- 克莱因蓝作品数卡 -->
+      <Tile area="work" variant="accent" href={localizePath('/projects', lang)} delay={2}>
+        <div class="work">
+          <span class="label"><span class="label__num">(01)</span>{t('home.selectedWork')}</span>
+          <span class="work__count">{String(projects.length).padStart(2, '0')}</span>
+          <span class="work__cta">{t('common.viewAll')}<Icon name="arrow-right" size={16} /></span>
+          <span class="work__ring" aria-hidden="true"></span>
+          <span class="work__disc" aria-hidden="true"></span>
+        </div>
+      </Tile>
+
+      <!-- “现在”卡 -->
+      <Tile area="now" delay={3}>
+        <div class="now">
+          <span class="label">{t('home.now')}</span>
+          <p class="now__text">{profile.now.text}</p>
+          <span class="now__when">{profile.now.when}</span>
+        </div>
+      </Tile>
+
+      <!-- 项目卡 -->
+      <Tile area="projects" delay={1}>
+        <div class="tile__head">
+          <span class="label"><span class="label__num">(02)</span>{t('home.projects')}</span>
+          <a class="arrow-link" href={localizePath('/projects', lang)}>
+            {t('common.viewAll')}<Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+        <ProjectList projects={homeProjects} lang={lang} />
+      </Tile>
+
+      <!-- 最新文章卡 -->
+      <Tile area="posts" delay={2}>
+        <div class="tile__head">
+          <span class="label"><span class="label__num">(03)</span>{t('home.latest')}</span>
+          <a class="arrow-link" href={localizePath('/blog', lang)}>
+            {t('common.viewAll')}<Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+        {
+          posts.length > 0 ? (
+            <PostList posts={posts} lang={lang} />
+          ) : (
+            <p class="muted">{t('writing.empty')}</p>
+          )
+        }
+      </Tile>
+
+      <!-- 关于我卡 -->
+      <Tile area="about" delay={1}>
+        <div class="about">
+          <span class="label"><span class="label__num">(04)</span>{t('home.about')}</span>
+          <p class="about__text">{profile.bio[0]}</p>
+          <a class="arrow-link about__more" href={localizePath('/about', lang)}>
+            {t('common.readMore')}<Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+      </Tile>
+
+      <!-- 联系卡 -->
+      <Tile area="contact" delay={2}>
+        <div class="contact">
+          <span class="label"><span class="label__num">(05)</span>{t('home.contact')}</span>
+          <p class="contact__lead">{t('home.contactLead')}</p>
+          <a class="contact__email" href={`mailto:${profile.email}`}>
+            {profile.email}<Icon name="arrow-up-right" size={24} />
+          </a>
+          <ul class="contact__socials">
+            {
+              profile.socials.map((social) => (
+                <li>
+                  <a class="link" href={social.href} target="_blank" rel="noopener noreferrer">
+                    {social.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Tile>
+    </div>
+
+    <Marquee items={profile.marquee} />
+  </div>
+</BaseLayout>
+
+<style>
+  /* 便当格布局：桌面 4 列 → 平板 2 列 → 手机 2 列（小卡片并排） */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(180px, auto) minmax(180px, auto);
+    grid-template-areas:
+      'hero hero photo work'
+      'hero hero now work'
+      'projects projects posts posts'
+      'about about contact contact';
+    gap: var(--gap);
+  }
+
+  /* 大名字卡 */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    container-type: inline-size;
+  }
+
+  .hero__name {
+    margin-top: 4px;
+    font-size: clamp(52px, 21cqi, 136px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    overflow-wrap: break-word;
+  }
+
+  .hero__tagline {
+    font-size: clamp(18px, 4.4cqi, 26px);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .hero__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .status__dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .status__dot::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    animation: ping 2.4s var(--ease) infinite;
+  }
+
+  @keyframes ping {
+    from {
+      opacity: 0.9;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  .hero__icons {
+    display: flex;
+    gap: 4px;
+  }
+
+  .hero__icons a {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .hero__icons a:hover {
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  /* 克莱因蓝作品数卡 */
+  .work {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .work > .label,
+  .work__count,
+  .work__cta {
+    position: relative;
+    z-index: 1;
+  }
+
+  .work__count {
+    margin-top: 4px;
+    font-size: clamp(76px, 8.5vw, 132px);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .work__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    font-weight: 500;
+  }
+
+  .work__cta :global(.icon) {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .work__ring,
+  .work__disc {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: transform 0.9s var(--ease);
+  }
+
+  .work__ring {
+    right: -32%;
+    bottom: -24%;
+    width: 100%;
+    border: 1.5px solid var(--ring);
+  }
+
+  .work__disc {
+    right: -14%;
+    bottom: -10%;
+    width: 55%;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  :global(.tile:hover) .work__ring {
+    transform: scale(1.12);
+  }
+
+  :global(.tile:hover) .work__disc {
+    transform: scale(1.25);
+  }
+
+  :global(.tile:hover) .work__cta :global(.icon) {
+    transform: translateX(4px);
+  }
+
+  /* “现在”卡 */
+  .now {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .now__text {
+    margin-top: auto;
+    font-size: clamp(18px, 1.7vw, 22px);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .now__when {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  /* 关于我 / 联系 */
+  .about,
+  .contact {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .about__text {
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+
+  .about__more {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .contact__lead {
+    color: var(--text-2);
+  }
+
+  .contact__email {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.2em;
+    max-width: 100%;
+    font-size: clamp(26px, 3.3vw, 44px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    overflow-wrap: anywhere;
+    transition: color 0.2s;
+  }
+
+  .contact__email:hover {
+    color: var(--accent);
+  }
+
+  .contact__email :global(.icon) {
+    width: 0.75em;
+    height: 0.75em;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .contact__email:hover :global(.icon) {
+    transform: translate(3px, -3px);
+  }
+
+  .contact__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: auto;
+    font-size: 15px;
+  }
+
+  @media (max-width: 960px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto minmax(170px, auto) minmax(150px, auto);
+      grid-template-areas:
+        'hero hero'
+        'photo work'
+        'now work'
+        'projects projects'
+        'posts posts'
+        'about about'
+        'contact contact';
+    }
+  }
+
+  @media (max-width: 560px) {
+    .bento {
+      grid-template-rows: auto auto minmax(150px, auto);
+      grid-template-areas:
+        'hero hero'
+        'work work'
+        'photo now'
+        'projects projects'
+        'posts posts'
+        'about about'
+        'contact contact';
+    }
+  }
+</style>

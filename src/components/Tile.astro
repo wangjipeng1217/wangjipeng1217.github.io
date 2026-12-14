@@ -1,0 +1,42 @@
+---
+// 便当格里的一格卡片
+interface Props {
+  /** 把整张卡片做成链接 */
+  href?: string;
+  /** 在便当格里的位置（对应 grid-template-areas 里的名字） */
+  area?: string;
+  /** accent = 克莱因蓝实心卡片，muted = 灰色卡片 */
+  variant?: 'default' | 'accent' | 'muted';
+  /** 去掉内边距，比如放满一整张照片 */
+  flush?: boolean;
+  /** 进场动画的先后顺序，数字越大越晚出现 */
+  delay?: number;
+  as?: 'div' | 'section' | 'article' | 'aside';
+  label?: string;
+  class?: string;
+}
+
+const {
+  href,
+  area,
+  variant = 'default',
+  flush = false,
+  delay = 0,
+  as = 'div',
+  label,
+  class: className,
+} = Astro.props;
+
+const Tag = href ? 'a' : as;
+const style = `${area ? `grid-area: ${area}; ` : ''}--d: ${delay}`;
+---
+
+<Tag
+  href={href}
+  aria-label={label}
+  class:list={['tile', variant !== 'default' && `tile--${variant}`, flush && 'tile--flush', className]}
+  style={style}
+  data-reveal
+>
+  <slot />
+</Tag>

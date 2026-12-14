@@ -1,0 +1,77 @@
+---
+// 详情页底部的“上一篇 / 下一篇”
+interface Item {
+  href: string;
+  title: string;
+  label: string;
+}
+
+interface Props {
+  prev?: Item;
+  next?: Item;
+}
+
+const { prev, next } = Astro.props;
+---
+
+{
+  (prev || next) && (
+    <nav class="pager" data-reveal>
+      {prev ? (
+        <a class="tile pager__item" href={prev.href}>
+          <span class="label">← {prev.label}</span>
+          <span class="pager__title">{prev.title}</span>
+        </a>
+      ) : (
+        <span class="pager__empty" />
+      )}
+      {next ? (
+        <a class="tile pager__item pager__item--next" href={next.href}>
+          <span class="label">{next.label} →</span>
+          <span class="pager__title">{next.title}</span>
+        </a>
+      ) : (
+        <span class="pager__empty" />
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .pager__item {
+    gap: 8px;
+  }
+
+  .pager__item--next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pager__title {
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    transition: color 0.2s;
+  }
+
+  .pager__item:hover .pager__title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pager__empty {
+      display: none;
+    }
+  }
+</style>

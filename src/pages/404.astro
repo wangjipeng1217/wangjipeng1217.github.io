@@ -1,0 +1,72 @@
+---
+// 404：找不到页面时显示（中英双语）
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+const zh = useTranslations('zh');
+const en = useTranslations('en');
+---
+
+<BaseLayout lang="zh" title="404" alternateHref={localizePath('/', 'en')}>
+  <div class="container">
+    <section class="tile tile--plain nf" data-reveal>
+      <span class="nf__code" aria-hidden="true">404</span>
+      <h1 class="nf__title">
+        {zh('notfound.title')}
+        <span class="nf__en" lang="en">{en('notfound.title')}</span>
+      </h1>
+      <p class="nf__lead">
+        {zh('notfound.lead')}
+        <span lang="en">{en('notfound.lead')}</span>
+      </p>
+      <div class="nf__links">
+        <a class="btn" href={localizePath('/', 'zh')}>{zh('notfound.home')}</a>
+        <a class="btn btn--ghost" href={localizePath('/', 'en')} lang="en">{en('notfound.home')}</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .nf {
+    align-items: flex-start;
+    gap: 18px;
+    padding-block: clamp(40px, 8vw, 96px);
+    overflow: hidden;
+  }
+
+  .nf__code {
+    font-size: clamp(120px, 28vw, 340px);
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    color: var(--accent);
+  }
+
+  .nf__title {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: clamp(28px, 4vw, 48px);
+    letter-spacing: -0.03em;
+  }
+
+  .nf__en {
+    font-size: 0.55em;
+    letter-spacing: -0.01em;
+    color: var(--text-2);
+  }
+
+  .nf__lead {
+    display: flex;
+    flex-direction: column;
+    max-width: 36em;
+    color: var(--text-2);
+  }
+
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

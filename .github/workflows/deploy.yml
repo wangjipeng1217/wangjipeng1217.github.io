@@ -1,0 +1,41 @@
+# 每次把代码推送到 main 分支，GitHub 就会自动构建网站，并发布到 GitHub Pages
+# 参考：https://docs.astro.build/en/guides/deploy/github/
+name: 发布到 GitHub Pages
+
+on:
+  # 推送到 main 分支时自动运行
+  push:
+    branches: [main]
+  # 也可以在 GitHub 仓库的 Actions 页面里手动运行
+  workflow_dispatch:
+
+# 允许读取仓库代码，并发布到 Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只发布一次：新的推送会排队，不会打断正在进行的发布
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v7
+      - name: 安装依赖、构建并上传网站
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

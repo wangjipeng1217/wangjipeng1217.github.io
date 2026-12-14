@@ -1,0 +1,78 @@
+---
+// 首页底部滚动的蓝色横条；鼠标放上去会暂停
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+// 一组里多重复几次，宽屏上也能铺满；两组首尾相接，实现无缝循环
+const row = [...items, ...items, ...items];
+---
+
+<div class="marquee" data-reveal>
+  <div class="marquee__track">
+    {
+      [0, 1].map((copy) => (
+        <ul class="marquee__group" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {row.map((item) => (
+            <li>
+              {item}
+              <span class="marquee__dot" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    margin-top: var(--gap);
+    padding-block: 18px;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__group {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .marquee__group li {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .marquee__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

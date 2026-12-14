@@ -1,0 +1,18 @@
+---
+import PostPage from '../../components/pages/PostPage.astro';
+import { alternateHref, entrySlug, getPosts, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts('zh');
+  return posts.map((post) => ({ params: { slug: entrySlug(post.id) }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const alternate = await alternateHref('blog', entrySlug(post.id), 'en');
+---
+
+<PostPage lang="zh" post={post} alternateHref={alternate} />

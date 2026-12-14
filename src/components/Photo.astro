@@ -1,0 +1,63 @@
+---
+// 头像格：有 src/assets/avatar.jpg 就显示照片，没有就显示占位头像
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { avatar } from '../lib/avatar';
+
+interface Props {
+  alt: string;
+  sizes?: string;
+}
+
+const { alt, sizes = '(max-width: 560px) 50vw, 320px' } = Astro.props;
+---
+
+<div class="photo">
+  {
+    avatar ? (
+      <Image src={avatar} alt={alt} widths={[320, 640, 960]} sizes={sizes} class="photo__img" />
+    ) : (
+      <span class="photo__placeholder" aria-hidden="true">
+        <Icon name="user" size={30} />
+      </span>
+    )
+  }
+</div>
+
+<style>
+  .photo {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 170px;
+  }
+
+  .photo :global(.photo__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+  }
+
+  .photo__placeholder {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    color: var(--text-2);
+    transition: transform 0.5s var(--ease);
+  }
+
+  :global(.tile:hover) .photo__placeholder {
+    transform: scale(1.08);
+  }
+
+  :global(.tile:hover) .photo :global(.photo__img) {
+    transform: scale(1.04);
+  }
+</style>
