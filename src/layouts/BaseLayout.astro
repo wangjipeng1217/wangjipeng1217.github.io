@@ -19,9 +19,11 @@ interface Props {
   /** 另一种语言的对应页面；不填就按路径自动推算，比如 /about ↔ /en/about */
   alternateHref?: string;
   type?: 'website' | 'article';
+  /** 404 页面：没有固定网址，不写规范网址和语言互链，也不让搜索引擎收录 */
+  notFound?: boolean;
 }
 
-const { lang, title, description, alternateHref, type = 'website' } = Astro.props;
+const { lang, title, description, alternateHref, type = 'website', notFound = false } = Astro.props;
 const t = useTranslations(lang);
 const profile = getProfile(lang);
 
@@ -32,8 +34,10 @@ const canonical = new URL(Astro.url.pathname, site);
 
 const otherLang: Lang = lang === 'zh' ? 'en' : 'zh';
 const otherHref = alternateHref ?? getAlternateUrl(Astro.url, otherLang);
-const zhHref = lang === 'zh' ? Astro.url.pathname : otherHref;
-const enHref = lang === 'en' ? Astro.url.pathname : otherHref;
+// 404 页面会出现在任何不存在的网址上，所以当前语言的链接指向首页
+const selfHref = notFound ? localizePath('/', lang) : Astro.url.pathname;
+const zhHref = lang === 'zh' ? selfHref : otherHref;
+const enHref = lang === 'en' ? selfHref : otherHref;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -44,10 +48,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="zh-CN" href={new URL(zhHref, site)} />
-    <link rel="alternate" hreflang="en" href={new URL(enHref, site)} />
-    <link rel="alternate" hreflang="x-default" href={new URL(zhHref, site)} />
+    {
+      notFound ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="zh-CN" href={new URL(zhHref, site)} />
+          <link rel="alternate" hreflang="en" href={new URL(enHref, site)} />
+          <link rel="alternate" hreflang="x-default" href={new URL(zhHref, site)} />
+        </>
+      )
+    }
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -61,7 +73,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:url" content={canonical} />
+    {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#f2f2ee" media="(prefers-color-scheme: light)" />
